@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis IPA: Pewarisan Sifat & Bioteknologi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+        .quiz-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+        .question-text {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .option-button {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            text-align: left;
+            transition: all 0.2s;
+            border: 2px solid #d1d5db;
+            color: #1f2937;
+            background-color: #f9fafb;
+            cursor: pointer;
+        }
+        .option-button:hover:not(:disabled) {
+            background-color: #e5e7eb;
+            border-color: #9ca3af;
+        }
+        .option-button:disabled {
+            cursor: default;
+        }
+        .correct {
+            background-color: #d1fae5; /* green-100 */
+            border-color: #059669; /* green-600 */
+            font-weight: 700;
+        }
+        .incorrect {
+            background-color: #fee2e2; /* red-100 */
+            border-color: #ef4444; /* red-500 */
+            font-weight: 700;
+        }
+        .rationale {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            border-left: 4px solid;
+        }
+        .rationale.correct-text {
+            border-left-color: #059669;
+            background-color: #ecfdf5;
+            color: #065f46;
+        }
+        .rationale.incorrect-text {
+            border-left-color: #ef4444;
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+        .score-display {
+            padding: 20px;
+            background-color: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .navigation-button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Kuis Mandiri IPA Kelas 9</h1>
+        <p class="text-gray-500 mt-2">Pewarisan Sifat dan Pemuliaan Tumbuhan (80 Menit)</p>
+    </header>
+
+    <div id="quiz-container">
+        <!-- Questions will be dynamically loaded here -->
+    </div>
+
+    <div id="results-screen" class="quiz-card hidden">
+        <h2 class="text-2xl font-bold mb-4 text-gray-800">Hasil Akhir Kuis</h2>
+        <div id="score-summary" class="score-display">
+            <!-- Score summary will be displayed here -->
+        </div>
+        <div class="mt-6 flex justify-center">
+            <button onclick="resetQuiz()" class="navigation-button bg-indigo-600 text-white hover:bg-indigo-700">
+                Ulangi Kuis
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Data Kuis
+    const quizData = [
+        {
+            question: "Kelainan darah Anemia Sel Sabit disebabkan oleh mutasi gen tunggal dan memiliki pola pewarisan...",
+            options: [
+                { text: "Terpaut Seks (X-linked) Dominan", isCorrect: false, rationale: "Kelainan terpaut seks seperti Buta Warna dan Hemofilia mengikuti pola pewarisan yang berbeda." },
+                { text: "Autosom Dominan", isCorrect: false, rationale: "Anemia Sel Sabit adalah kelainan resesif, yang berarti hanya muncul jika gen resesifnya homozigot." },
+                { text: "Autosom Resesif", isCorrect: true, rationale: "Anemia Sel Sabit adalah kelainan autosom resesif, di mana individu harus memiliki dua gen resesif (aa) untuk menderita penyakit ini." },
+                { text: "Terpaut Seks (X-linked) Resesif", isCorrect: false, rationale: "Pewarisan autosom berarti gen penyebabnya berada pada kromosom non-seks." }
+            ]
+        },
+        {
+            question: "Mengapa individu heterozigot ($X^H X^h$) untuk Hemofilia (Terpaut Seks Resesif) disebut 'karier' tetapi tidak menunjukkan gejala?",
+            options: [
+                { text: "Karena mereka memiliki dua kromosom X", isCorrect: false, rationale: "Meskipun memiliki dua X, alasan utamanya adalah dominasi gen normal." },
+                { text: "Gen normal ($X^H$) bersifat dominan menutupi gen hemofilia ($X^h$)", isCorrect: true, rationale: "Gen normal ($X^H$) dominan, sehingga menutupi ekspresi gen resesif hemofilia ($X^h$), membuat individu tersebut pembawa sifat tanpa gejala." },
+                { text: "Hemofilia hanya menyerang pria, bukan wanita", isCorrect: false, rationale: "Wanita bisa menderita hemofilia, meskipun sangat jarang (jika $X^h X^h$)." },
+                { text: "Kromosom Y pada pria menetralkan gen hemofilia", isCorrect: false, rationale: "Pria hanya memiliki satu kromosom X dan satu Y, dan tidak memiliki peran penetralan seperti itu." }
+            ]
+        },
+        {
+            question: "Pola pewarisan Hemofilia dan Buta Warna yang 'Terpaut Seks (X-linked)' menyebabkan...",
+            options: [
+                { text: "Kelainan hanya diturunkan dari ibu ke anak perempuan", isCorrect: false, rationale: "Kelainan ini dapat diturunkan ke anak laki-laki maupun perempuan." },
+                { text: "Kelainan lebih sering diderita oleh pria", isCorrect: true, rationale: "Pria hanya memiliki satu kromosom X, jadi satu gen resesif ($X^h$ atau $X^b$) saja sudah menyebabkan kelainan, menjadikannya lebih umum." },
+                { text: "Kelainan hanya terjadi pada kromosom autosom", isCorrect: false, rationale: "Kelainan ini secara spesifik terjadi pada kromosom seks (X)." },
+                { text: "Pria tidak bisa menjadi karier (pembawa sifat)", isCorrect: false, rationale: "Pria yang menderita penyakit ini tidak bisa menjadi karier, namun pria normal ($X^H Y$) juga tidak menjadi karier." }
+            ]
+        },
+        {
+            question: "Manfaat individu heterozigot ($A a$) pada kasus Anemia Sel Sabit di daerah endemik Malaria adalah...",
+            options: [
+                { text: "Penyakitnya sembuh total tanpa pengobatan", isCorrect: false, rationale: "Mereka masih membawa gen penyakit, mereka hanya memiliki resistensi." },
+                { text: "Mereka menjadi rentan terhadap penyakit autoimun", isCorrect: false, rationale: "Terkait resistensi terhadap Malaria, bukan penyakit autoimun." },
+                { text: "Mereka menjadi resisten (kebal) terhadap infeksi virus", isCorrect: false, rationale: "Resistensi yang dibahas adalah terhadap parasit Malaria." },
+                { text: "Mereka memiliki kekebalan parsial terhadap Malaria", isCorrect: true, rationale: "Konsep heterozigot sebagai resistensi malaria adalah contoh seleksi alam yang menjaga gen resesif tetap ada di populasi tersebut." }
+            ]
+        },
+        {
+            question: "Metode pemuliaan tumbuhan yang melibatkan persilangan untuk menggabungkan sifat-sifat terbaik dari dua varietas berbeda disebut...",
+            options: [
+                { text: "Poliploidisasi", isCorrect: false, rationale: "Poliploidisasi adalah penggandaan set kromosom." },
+                { text: "Introduksi", isCorrect: false, rationale: "Introduksi adalah memasukkan varietas dari tempat lain." },
+                { text: "Rekayasa Genetika", isCorrect: false, rationale: "Rekayasa genetika melibatkan teknik DNA rekombinan." },
+                { text: "Hibridisasi", isCorrect: true, rationale: "Hibridisasi (persilangan) adalah teknik dasar untuk menggabungkan sifat-sifat unggul dari dua induk." }
+            ]
+        },
+        {
+            question: "Tantangan utama yang sering dikaitkan dengan produk Rekayasa Genetika (GMO) adalah...",
+            options: [
+                { text: "Prosesnya terlalu sederhana dan murah", isCorrect: false, rationale: "Proses Rekayasa Genetika tergolong kompleks dan mahal." },
+                { text: "Menghasilkan varietas dengan hasil panen yang sangat rendah", isCorrect: false, rationale: "Tujuan GMO justru untuk meningkatkan hasil panen atau kualitas." },
+                { text: "Isu etika dan potensi dampak jangka panjang terhadap lingkungan atau kesehatan", isCorrect: true, rationale: "Isu etika, keamananan pangan (alergi), dan dampak lingkungan (super-gulma) sering menjadi tantangan utama GMO." },
+                { text: "Sifatnya tidak dapat diwariskan ke generasi berikutnya", isCorrect: false, rationale: "Sifat transgenik yang dimasukkan biasanya diwariskan ke keturunan tanaman tersebut." }
+            ]
+        },
+        {
+            question: "Penciptaan varietas baru dengan menggunakan radiasi atau bahan kimia untuk mengubah materi genetik secara acak disebut...",
+            options: [
+                { text: "Seleksi massa", isCorrect: false, rationale: "Seleksi massa hanya memilih individu terbaik yang sudah ada di populasi." },
+                { text: "Poliploidisasi", isCorrect: false, rationale: "Poliploidisasi adalah teknik spesifik untuk menggandakan kromosom, seringkali dilakukan setelah mutasi." },
+                { text: "Mutasi buatan", isCorrect: true, rationale: "Penggunaan bahan kimia atau radiasi untuk menghasilkan varietas baru disebut pemuliaan dengan mutasi buatan." },
+                { text: "Konseling genetika", isCorrect: false, rationale: "Konseling genetika adalah layanan kesehatan, bukan metode pemuliaan tumbuhan." }
+            ]
+        },
+        {
+            question: "Contoh tanaman transgenik yang direkayasa untuk menghasilkan Beta-karoten (provitamin A) adalah...",
+            options: [
+                { text: "Kedelai Tahan Herbisida", isCorrect: false, rationale: "Kedelai Tahan Herbisida direkayasa untuk resistensi terhadap bahan kimia pembasmi gulma." },
+                { text: "Kapas Bt", isCorrect: false, rationale: "Kapas Bt direkayasa untuk resistensi terhadap serangan hama serangga." },
+                { text: "Beras Emas (Golden Rice)", isCorrect: true, rationale: "Beras Emas adalah contoh GMO yang penting untuk mengatasi kekurangan Vitamin A pada populasi di negara berkembang." },
+                { text: "Jagung manis hibrida", isCorrect: false, rationale: "Jagung manis hibrida adalah hasil dari teknik hibridisasi tradisional." }
+            ]
+        },
+        {
+            question: "Peran utama dari Konseling Genetika adalah...",
+            options: [
+                { text: "Memberikan diagnosis dan pengobatan medis secara langsung", isCorrect: false, rationale: "Konseling genetika fokus pada informasi, risiko, dan dukungan psikologis, bukan pengobatan klinis." },
+                { text: "Melakukan rekayasa genetika untuk menyembuhkan penyakit", isCorrect: false, rationale: "Rekayasa genetika (terapi gen) adalah prosedur medis, bukan tugas konselor genetika." },
+                { text: "Memberikan informasi, menilai risiko, dan dukungan psikologis-sosial pada keluarga", isCorrect: true, rationale: "Konseling genetika membantu keluarga memahami pola pewarisan, risiko, dan memberikan dukungan emosional/sosial." },
+                { text: "Wajib melakukan skrining prenatal pada setiap kehamilan", isCorrect: false, rationale: "Skrining prenatal bersifat opsional, bukan kewajiban dari konselor." }
+            ]
+        },
+        {
+            question: "Mengapa Buta Warna lebih mudah dideteksi menggunakan Tes Ishihara?",
+            options: [
+                { text: "Tes Ishihara menggunakan gelombang ultrasonik untuk mendeteksi kerusakan retina", isCorrect: false, rationale: "Tes Ishihara adalah tes visual menggunakan pelat warna, bukan gelombang ultrasonik." },
+                { text: "Tes ini mengukur kadar pigmen darah di retina", isCorrect: false, rationale: "Tes ini mengukur kemampuan mata membedakan warna, bukan kadar pigmen darah." },
+                { text: "Buta Warna disebabkan oleh kekurangan zat besi dalam darah", isCorrect: false, rationale: "Buta Warna adalah kelainan genetik yang memengaruhi sel kerucut di retina." },
+                { text: "Tes ini menggunakan pelat berisi pola warna yang harus dikenali untuk menguji diskriminasi warna", isCorrect: true, rationale: "Tes Ishihara adalah metode standar yang menggunakan pelat pseudoisokromatik untuk mengevaluasi kemampuan seseorang dalam membedakan warna." }
+            ]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answeredQuestions = Array(quizData.length).fill(null); // To store user choice index
+
+    const quizContainer = document.getElementById('quiz-container');
+    const resultsScreen = document.getElementById('results-screen');
+    const scoreSummary = document.getElementById('score-summary');
+
+    function loadQuestion() {
+        if (currentQuestionIndex >= quizData.length) {
+            showResults();
+            return;
+        }
+
+        const q = quizData[currentQuestionIndex];
+        const hasAnswered = answeredQuestions[currentQuestionIndex] !== null;
+
+        let questionHtml = `
+            <div id="q-${currentQuestionIndex}" class="quiz-card">
+                <p class="text-sm text-indigo-600 font-semibold mb-2">Soal ${currentQuestionIndex + 1} dari ${quizData.length}</p>
+                <div class="question-text">${q.question}</div>
+                <div class="options-group">
+        `;
+
+        q.options.forEach((option, index) => {
+            const isChosen = answeredQuestions[currentQuestionIndex] === index;
+            let buttonClass = 'option-button';
+            let rationaleHtml = '';
+            let disabledAttr = '';
+
+            if (hasAnswered) {
+                disabledAttr = 'disabled';
+                if (option.isCorrect) {
+                    buttonClass += ' correct';
+                    rationaleHtml = `<div class="rationale correct-text">**BENAR.** ${option.rationale}</div>`;
+                } else if (isChosen && !option.isCorrect) {
+                    buttonClass += ' incorrect';
+                    rationaleHtml = `<div class="rationale incorrect-text">**SALAH.** ${option.rationale}</div>`;
+                } else if (!option.isCorrect) {
+                    rationaleHtml = `<div class="rationale text-gray-500 bg-gray-50 border-gray-300">${option.rationale}</div>`;
+                }
+            }
+
+            questionHtml += `
+                <button 
+                    class="${buttonClass}" 
+                    onclick="selectAnswer(${index})"
+                    ${disabledAttr}
+                >
+                    ${String.fromCharCode(65 + index)}. ${option.text}
+                </button>
+                ${hasAnswered && rationaleHtml}
+            `;
+        });
+
+        questionHtml += `
+                </div>
+                <div class="mt-6 flex justify-between">
+                    <button onclick="navigateQuestion(-1)" class="navigation-button bg-gray-200 text-gray-700 hover:bg-gray-300 ${currentQuestionIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${currentQuestionIndex === 0 ? 'disabled' : ''}>
+                        &larr; Sebelumnya
+                    </button>
+                    <button id="next-button" onclick="navigateQuestion(1)" class="navigation-button ${!hasAnswered ? 'bg-gray-400 text-gray-600 cursor-not-allowed' : 'bg-indigo-600 text-white hover:bg-indigo-700'}" ${!hasAnswered ? 'disabled' : ''}>
+                        ${currentQuestionIndex === quizData.length - 1 ? 'Lihat Hasil Akhir' : 'Lanjut &rarr;'}
+                    </button>
+                </div>
+            </div>
+        `;
+
+        quizContainer.innerHTML = questionHtml;
+        quizContainer.classList.remove('hidden');
+        resultsScreen.classList.add('hidden');
+    }
+
+    function selectAnswer(selectedIndex) {
+        if (answeredQuestions[currentQuestionIndex] !== null) return; // Prevent re-answering
+
+        answeredQuestions[currentQuestionIndex] = selectedIndex;
+        
+        const q = quizData[currentQuestionIndex];
+        const isCorrect = q.options[selectedIndex].isCorrect;
+        
+        if (isCorrect) {
+            score++;
+        }
+
+        // Reload to update UI (show correct/incorrect and rationale)
+        loadQuestion();
+    }
+
+    function navigateQuestion(direction) {
+        if (direction === 1 && answeredQuestions[currentQuestionIndex] === null && currentQuestionIndex < quizData.length - 1) {
+            // Should not happen if the next button is properly disabled, but as a safeguard:
+            return;
+        }
+
+        currentQuestionIndex += direction;
+        loadQuestion();
+    }
+
+    function showResults() {
+        quizContainer.classList.add('hidden');
+        resultsScreen.classList.remove('hidden');
+        
+        const finalScore = score;
+        const totalQuestions = quizData.length;
+        const percentage = (finalScore / totalQuestions) * 100;
+        
+        let feedback = '';
+        if (percentage === 100) {
+            feedback = 'Luar Biasa! Anda menguasai semua materi dengan sempurna.';
+        } else if (percentage >= 80) {
+            feedback = 'Sangat Bagus! Anda sudah menguasai sebagian besar materi, pertahankan!';
+        } else if (percentage >= 60) {
+            feedback = 'Bagus. Perlu sedikit ulasan tambahan pada materi yang belum dikuasai.';
+        } else {
+            feedback = 'Terus semangat! Silakan ulangi kuis ini atau pelajari kembali materi Anda.';
+        }
+
+        scoreSummary.innerHTML = `
+            <p class="text-5xl font-extrabold text-indigo-600 mb-2">${finalScore}/${totalQuestions}</p>
+            <p class="text-xl font-semibold text-gray-700 mb-4">Nilai Akhir Anda: ${percentage.toFixed(0)}%</p>
+            <p class="text-md text-gray-600">${feedback}</p>
+        `;
+    }
+
+    function resetQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        answeredQuestions = Array(quizData.length).fill(null);
+        loadQuestion();
+    }
+
+    // Initialize the quiz
+    loadQuestion();
+</script>
+
+</body>
+</html>
